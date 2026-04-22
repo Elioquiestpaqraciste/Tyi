@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Planning Studio v4</title>
+<style>
+:root{
+  --text:#17324d;
+  --muted:#67809a;
+  --line:rgba(24,50,77,.10);
+  --glass-1:rgba(255,255,255,.14);
+  --glass-2:rgba(255,255,255,.10);
+  --glass-3:rgba(255,255,255,.18);
+  --card:rgba(255,255,255,.12);
+  --soft:rgba(255,255,255,.30);
+  --shadow:0 18px 48px rgba(60,93,138,.12);
+  --sidebar-w:320px;
+  --gap:14px;
+  --wallpaper:linear-gradient(135deg,#f8fcff 0%,#eaf5ff 30%,#f8f2ff 68%,#fff8ef 100%);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",sans-serif;
+  color:var(--text);
+  background:var(--wallpaper);
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  overflow:hidden;
+}
+.app{
+  height:100dvh;
+  display:grid;
+  grid-template-columns:var(--sidebar-w) 1fr;
+  gap:16px;
+  padding:14px;
+}
+.sidebar,.main{
+  min-height:0;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,var(--glass-3),var(--glass-2));
+  backdrop-filter:blur(10px) saturate(1.03);
+  box-shadow:var(--shadow);
+}
+.sidebar{
+  border-radius:28px;
+  padding:14px;
+  display:grid;
+  grid-template-rows:auto auto auto auto 1fr auto;
+  gap:14px;
+  overflow:auto;
+}
+.main{
+  border-radius:34px;
+  padding:14px;
+  display:grid;
+  grid-template-rows:auto auto minmax(0,1fr);
+  gap:14px;
+  overflow:hidden;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 4px 2px}
+.logo{
+  width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:28px;
+  background:linear-gradient(135deg,#8bcbff,#c0a0ff);
+  box-shadow:0 10px 24px rgba(122,182,255,.22);
+}
+.brand h1{margin:0;font-size:22px;letter-spacing:-.03em}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.35}
+.card{
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:12px;
+  background:var(--card);
+}
+.card h2{margin:0 0 10px;font-size:14px;letter-spacing:-.02em}
+.row,.stack,.hero-actions,.toolbar,.view-switch{display:flex;gap:10px;flex-wrap:wrap}
+.stack{flex-direction:column}
+input,textarea,button,label.file-btn{font:inherit}
+input[type="text"],input[type="month"],input[type="date"],input[type="color"],textarea{
+  width:100%;
+  border:none; outline:none;
+  background:rgba(255,255,255,.38);
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px 14px;
+}
+textarea{min-height:76px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#859db3}
+button,label.file-btn{
+  border:none;
+  border-radius:16px;
+  padding:12px 14px;
+  background:rgba(255,255,255,.42);
+  color:var(--text);
+  border:1px solid var(--line);
+  cursor:pointer;
+  transition:transform .16s ease, background .16s ease;
+}
+button:hover,label.file-btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.56)}
+button:active,label.file-btn:active{transform:scale(.985)}
+.primary{
+  background:linear-gradient(135deg,#7ab6ff,#b798ff);
+  border-color:transparent;
+  color:#fff;
+}
+.small{padding:10px 12px;font-size:13px}
+.hero{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:4px 4px 0;
+}
+.hero h3{margin:0;font-size:30px;letter-spacing:-.04em}
+.hero p{margin:6px 0 0;color:var(--muted)}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.stat{
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:12px;
+  background:rgba(255,255,255,.14);
+}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{margin-top:6px;font-size:24px;font-weight:800;letter-spacing:-.03em}
+.calendar-card{
+  min-height:0;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  gap:12px;
+  overflow:hidden;
+}
+.header{
+  display:grid;
+  grid-template-columns:1fr auto auto;
+  gap:10px;
+  align-items:center;
+}
+.month-title{font-size:28px;font-weight:800;letter-spacing:-.04em}
+.sub{font-size:13px;color:var(--muted)}
+.view-switch{
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:4px;
+  background:rgba(255,255,255,.24);
+}
+.view-switch button{
+  border:none;background:transparent;padding:10px 12px;border-radius:14px
+}
+.view-switch button.active{
+  background:linear-gradient(135deg,rgba(233,243,255,.90),rgba(239,229,255,.88));
+}
+.calendar-shell{
+  min-height:0;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  gap:12px;
+  overflow:hidden;
+}
+.weekdays,.month-grid{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:var(--gap);
+}
+.weekdays div{
+  padding:0 8px;
+  font-size:12px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+}
+.board{
+  min-height:0;
+  height:100%;
+  overflow:auto;
+  padding:2px 6px 26px 2px;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  touch-action:pan-y pan-x;
+}
+.month-board,.week-board{min-height:0;height:100%}
+.month-board{display:none}
+.week-board{display:none}
+.month-board.active,.week-board.active{display:block}
+.day{
+  min-height:138px;
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.16);
+  border-radius:22px;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  transition:background .16s ease;
+}
+.day:hover{background:rgba(255,255,255,.24)}
+.day.other{opacity:.54}
+.day.today{box-shadow:0 0 0 2px rgba(122,182,255,.46) inset}
+.day.selected-day{outline:2px solid rgba(122,182,255,.78);outline-offset:2px}
+.day.drop-target{background:rgba(232,244,255,.82);outline:2px solid rgba(122,182,255,.95)}
+.day-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.day-num{
+  width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:800;
+  background:rgba(255,255,255,.42);
+}
+.day small{color:var(--muted)}
+.events{display:flex;flex-direction:column;gap:8px;min-height:28px}
+.empty{padding:4px 2px 0;font-size:12px;color:#8ba1b6}
+.event{
+  padding:11px 12px;
+  border-radius:16px;
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:0 10px 18px rgba(78,112,152,.12);
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
+}
+.event small{display:block;margin-top:4px;font-size:11px;font-weight:600;color:rgba(255,255,255,.88)}
+.event.selected{outline:2px solid rgba(255,255,255,.96);outline-offset:2px}
+.event.dragging{opacity:.32}
+.week-cols{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(230px,1fr));
+  gap:14px;
+  min-width:1620px;
+}
+.week-col{
+  min-height:520px;
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:12px;
+  background:rgba(255,255,255,.16);
+}
+.week-col.today{box-shadow:0 0 0 2px rgba(122,182,255,.46) inset}
+.week-col.selected-day{outline:2px solid rgba(122,182,255,.78);outline-offset:2px}
+.week-col-head{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;
+}
+.week-events{display:flex;flex-direction:column;gap:10px;min-height:420px}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.swatch{
+  aspect-ratio:1/1;border-radius:16px;border:2px solid rgba(255,255,255,.54);cursor:pointer;
+  box-shadow:0 8px 16px rgba(78,112,152,.08);
+}
+.swatch.active{border-color:white;transform:scale(1.05)}
+.wallpapers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.wall{
+  min-height:84px;border-radius:18px;border:1px solid var(--line);cursor:pointer;position:relative;
+  background-size:cover;background-position:center;
+}
+.wall.active::after{
+  content:"✓"; position:absolute; top:8px; right:8px; width:26px; height:26px; border-radius:50%;
+  display:grid; place-items:center; background:rgba(255,255,255,.92); color:#29435f; font-weight:900;
+}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.pill{
+  border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.18);padding:8px 11px;font-size:12px;
+}
+.toast{
+  position:fixed; left:50%; bottom:18px; transform:translateX(-50%) translateY(16px); opacity:0; pointer-events:none; z-index:3000;
+  border-radius:16px; padding:12px 15px; background:rgba(255,255,255,.82); color:var(--text); border:1px solid var(--line); box-shadow:var(--shadow); transition:.2s ease;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.drag-ghost{
+  position:fixed; z-index:2500; pointer-events:none; transform:translate(-50%,-50%);
+  padding:12px 14px; border-radius:18px; color:white; font-weight:800; border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 16px 32px rgba(78,112,152,.18); backdrop-filter:blur(8px);
+}
+.calendar-full .sidebar{display:none!important}
+.calendar-full .app{grid-template-columns:1fr}
+.hidden{display:none!important}
+@media (max-width:1100px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100dvh;grid-template-columns:1fr;grid-template-rows:auto minmax(70dvh,1fr);overflow:auto}
+}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .header{grid-template-columns:1fr}
+  .weekdays{display:none}
+  .month-grid{grid-template-columns:1fr}
+  .day.other{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">✨</div>
+      <div>
+        <h1>Planning Studio</h1>
+        <p>Fond mieux visible • semaines réglables • mois scrollable</p>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <h2>Ajouter une matière</h2>
+      <input id="subjectText" type="text" placeholder="Ex : UE 2.3 Biophysique" />
+      <textarea id="subjectNote" placeholder="Détail optionnel"></textarea>
+      <div class="row">
+        <input id="subjectColor" type="color" value="#7ab6ff" style="max-width:64px" />
+        <button id="addSelected" class="primary" style="flex:1">Ajouter au jour sélectionné</button>
+      </div>
+      <div class="row">
+        <button id="addToday" class="small" style="flex:1">Ajouter aujourd’hui</button>
+        <button id="quickAdd" class="small" style="flex:1">+ Rapide</button>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <h2>Définir la semaine</h2>
+      <input id="weekStartInput" type="date" />
+      <div class="row">
+        <button id="applyWeekBtn" class="small" style="flex:1">Aller à cette semaine</button>
+        <button id="thisWeekBtn" class="small" style="flex:1">Cette semaine</button>
+      </div>
+      <div class="pill">La semaine affichée démarre au lundi de la date choisie.</div>
+    </div>
+
+    <div class="card stack">
+      <h2>Couleurs & fond</h2>
+      <div class="palette" id="palette"></div>
+      <div class="row">
+        <button id="applyColor" class="small" style="flex:1">Couleur à la sélection</button>
+        <button id="removeSelected" class="small" style="flex:1">Supprimer</button>
+      </div>
+      <div class="wallpapers" id="wallpapers"></div>
+      <div class="row">
+        <label for="wallUpload" class="file-btn small" style="flex:1;text-align:center">Image perso</label>
+        <input id="wallUpload" class="hidden" type="file" accept="image/*" />
+        <button id="clearWall" class="small" style="flex:1">Retirer</button>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <h2>Outils</h2>
+      <div class="row">
+        <button id="todayBtn" class="small" style="flex:1">Aujourd’hui</button>
+        <button id="exportBtn" class="small" style="flex:1">Exporter</button>
+      </div>
+      <div class="row">
+        <button id="duplicateBtn" class="small" style="flex:1">Dupliquer</button>
+        <button id="spreadBtn" class="small" style="flex:1">Répartir semaine</button>
+      </div>
+      <div class="row">
+        <button id="calendarFullBtn" class="small" style="flex:1">Calendrier plein écran</button>
+        <button id="exitCalendarFullBtn" class="small hidden" style="flex:1">Quitter plein écran</button>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="card stack">
+      <h2>Aide rapide</h2>
+      <div class="pill">1 clic sur un jour = cible</div>
+      <div class="pill">1 clic sur une matière = sélection</div>
+      <div class="pill">Appui + glisser = déplacement</div>
+    </div>
+
+    <div style="font-size:12px;color:var(--muted);padding:2px 6px 0">Sauvegarde automatique dans le navigateur.</div>
+  </aside>
+
+  <main class="main">
+    <div class="hero">
+      <div>
+        <h3 id="title"></h3>
+        <p id="subtitle"></p>
+      </div>
+      <div class="hero-actions">
+        <input id="search" type="text" placeholder="Rechercher…" style="min-width:220px" />
+        <button id="exitCalendarFullTopBtn" class="small hidden">Quitter plein écran</button>
+        <div class="view-switch">
+          <button id="monthBtn" class="active">Mois</button>
+          <button id="weekBtn">Semaine</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="stats">
+      <div class="stat"><div class="k">Matières du mois</div><div class="v" id="statMonth">0</div></div>
+      <div class="stat"><div class="k">Matières de la semaine</div><div class="v" id="statWeek">0</div></div>
+      <div class="stat"><div class="k">Jour le plus chargé</div><div class="v" id="statPeak">—</div></div>
+      <div class="stat"><div class="k">Semaine affichée</div><div class="v" id="statSelectedWeek">—</div></div>
+    </section>
+
+    <section class="card calendar-card">
+      <div class="header">
+        <div>
+          <div class="month-title" id="monthTitle"></div>
+          <div class="sub" id="monthSub"></div>
+        </div>
+        <div class="toolbar">
+          <button id="prevBtn" class="small">←</button>
+          <button id="nextBtn" class="small">→</button>
+        </div>
+        <input id="monthPicker" type="month" />
+      </div>
+
+      <div class="calendar-shell">
+        <div class="month-board active" id="monthBoard">
+          <div class="weekdays" id="weekdays"></div>
+          <div class="board" id="monthScroll">
+            <div class="month-grid" id="monthGrid"></div>
+          </div>
+        </div>
+
+        <div class="week-board" id="weekBoard">
+          <div class="board" id="weekScroll">
+            <div class="week-cols" id="weekCols"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const state = {
+  view: localStorage.getItem('ps_view') || 'month',
+  current: new Date(),
+  selectedDay: localStorage.getItem('ps_selected_day') || '',
+  selectedEvent: '',
+  selectedColor: localStorage.getItem('ps_color') || '#7ab6ff',
+  wallpaper: localStorage.getItem('ps_wallpaper') || '',
+  events: JSON.parse(localStorage.getItem('ps_events') || '{}'),
+  calendarFull: localStorage.getItem('ps_calendar_full') === '1'
+};
+const monthNames = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const wd = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const fullWd = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const colors = ['#7ab6ff','#5ec6a7','#ffb973','#ff7f90','#b48cff','#63d8ff','#85d65f','#f3cc54','#ff9e63','#7f9dff','#ff9cdb','#53cfc4','#c9db68','#9380ff','#96adc8'];
+const walls = [
+  ['linear-gradient(135deg,#f8fcff 0%,#eaf5ff 30%,#f8f2ff 68%,#fff8ef 100%)','Ciel pastel'],
+  ['linear-gradient(135deg,#fff8f1 0%,#ffe7d7 30%,#ffeaf1 70%,#fff7d9 100%)','Pêche douce'],
+  ['linear-gradient(135deg,#f3fff9 0%,#dff9ef 28%,#ebf8ff 70%,#f8fdff 100%)','Menthe claire'],
+  ['linear-gradient(135deg,#f8f4ff 0%,#ece4ff 32%,#ffeaf6 70%,#fff8fd 100%)','Lavande rose'],
+  ['linear-gradient(135deg,#f5fbff 0%,#dff2ff 35%,#edf0ff 72%,#fafcff 100%)','Bleu lumineux'],
+  ['linear-gradient(135deg,#fffbf5 0%,#fff1df 30%,#ffeacb 58%,#fff8ef 100%)','Vanille légère']
+];
+
+function save(){
+  localStorage.setItem('ps_view', state.view);
+  localStorage.setItem('ps_selected_day', state.selectedDay);
+  localStorage.setItem('ps_color', state.selectedColor);
+  localStorage.setItem('ps_events', JSON.stringify(state.events));
+  localStorage.setItem('ps_wallpaper', state.wallpaper);
+  localStorage.setItem('ps_calendar_full', state.calendarFull ? '1':'0');
+}
+function toast(t){
+  $('toast').textContent=t;
+  $('toast').classList.add('show');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>$('toast').classList.remove('show'),1600);
+}
+function keyOf(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function monday(date){
+  const d=new Date(date), shift=(d.getDay()+6)%7;
+  d.setDate(d.getDate()-shift); d.setHours(0,0,0,0); return d;
+}
+function weekEnd(date){ const d=monday(date); d.setDate(d.getDate()+6); return d; }
+function monthFirst(date){ return new Date(date.getFullYear(), date.getMonth(), 1); }
+function monthLast(date){ return new Date(date.getFullYear(), date.getMonth()+1, 0); }
+function isToday(d){ return d.toDateString() === new Date().toDateString(); }
+function getEvents(k){ return state.events[k] || []; }
+function setEvents(k, arr){ if(arr.length) state.events[k]=arr; else delete state.events[k]; save(); }
+function uid(){ return 'e'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4); }
+function countBetween(start,end){
+  let n=0, d=new Date(start);
+  while(d<=end){ n += getEvents(keyOf(d)).length; d.setDate(d.getDate()+1); }
+  return n;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function applyWallpaper(value){
+  state.wallpaper = value || walls[0][0];
+  document.body.style.setProperty('--wallpaper', state.wallpaper);
+  save(); renderWalls();
+}
+function renderPalette(){
+  $('palette').innerHTML='';
+  colors.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='swatch'+(state.selectedColor===c?' active':'');
+    b.type='button'; b.style.background=c;
+    b.onclick=()=>{ state.selectedColor=c; $('subjectColor').value=c; save(); renderPalette(); };
+    $('palette').appendChild(b);
+  });
+}
+function renderWalls(){
+  $('wallpapers').innerHTML='';
+  walls.forEach(([w,name])=>{
+    const d=document.createElement('button');
+    d.className='wall'+(state.wallpaper===w?' active':'');
+    d.type='button'; d.style.background=w; d.title=name;
+    d.onclick=()=>{ applyWallpaper(w); toast('Fond appliqué'); };
+    $('wallpapers').appendChild(d);
+  });
+}
+function renderLegend(){
+  const used=[...new Set(Object.values(state.events).flat().map(e=>e.color))].slice(0,8);
+  $('legend').innerHTML = used.length ? used.map(c=>`<span class="pill"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c};margin-right:7px;vertical-align:middle"></span>${c}</span>`).join('') : '<span class="pill">Aucune matière</span>';
+}
+function updateFullButtons(){
+  $('calendarFullBtn').classList.toggle('hidden', state.calendarFull);
+  $('exitCalendarFullBtn').classList.toggle('hidden', !state.calendarFull);
+  $('exitCalendarFullTopBtn').classList.toggle('hidden', !state.calendarFull);
+  document.body.classList.toggle('calendar-full', state.calendarFull);
+}
+function formatFrenchDate(d){
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+function renderHeader(){
+  $('title').textContent = 'Planning plus transparent, avec semaine réglable';
+  $('subtitle').textContent = state.view === 'month' ? 'Le mois a sa propre zone de défilement.' : 'Tu peux choisir directement la semaine à afficher.';
+  $('monthTitle').textContent = monthNames[state.current.getMonth()].replace(/^./,m=>m.toUpperCase()) + ' ' + state.current.getFullYear();
+  if(state.view==='month'){
+    const f=monthFirst(state.current), l=monthLast(state.current);
+    $('monthSub').textContent = `Du ${f.getDate()} au ${l.getDate()} ${monthNames[l.getMonth()]}`;
+  } else {
+    const f=monday(state.current), l=weekEnd(state.current);
+    $('monthSub').textContent = `Semaine du ${f.getDate()} ${monthNames[f.getMonth()]} au ${l.getDate()} ${monthNames[l.getMonth()]}`;
+  }
+  $('monthBtn').classList.toggle('active', state.view==='month');
+  $('weekBtn').classList.toggle('active', state.view==='week');
+  $('monthBoard').classList.toggle('active', state.view==='month');
+  $('weekBoard').classList.toggle('active', state.view==='week');
+  updateFullButtons();
+}
+function renderStats(){
+  const mf=monthFirst(state.current), ml=monthLast(state.current), ws=monday(state.current), we=weekEnd(state.current);
+  $('statMonth').textContent = countBetween(mf,ml);
+  $('statWeek').textContent = countBetween(ws,we);
+  let peak=0, peakTxt='—', d=new Date(mf);
+  while(d<=ml){
+    const c=getEvents(keyOf(d)).length;
+    if(c>peak){ peak=c; peakTxt=`${d.getDate()}/${String(d.getMonth()+1).padStart(2,'0')}`; }
+    d.setDate(d.getDate()+1);
+  }
+  $('statPeak').textContent = peakTxt;
+  $('statSelectedWeek').textContent = `${formatFrenchDate(ws)}–${formatFrenchDate(we)}`;
+  $('weekStartInput').value = keyOf(ws);
+}
+function createEventNode(ev, fromKey){
+  const div=document.createElement('div');
+  div.className='event'+(state.selectedEvent===ev.id?' selected':'');
+  div.style.background=ev.color;
+  div.innerHTML=`<span>${escapeHtml(ev.text)}</span>${ev.note?`<small>${escapeHtml(ev.note)}</small>`:''}`;
+  div.draggable=true;
+  div.addEventListener('click', e=>{
+    e.stopPropagation();
+    state.selectedEvent=ev.id;
+    state.selectedColor=ev.color;
+    $('subjectColor').value=ev.color;
+    save(); renderPalette(); render();
+  });
+  div.addEventListener('dragstart', e=>{
+    div.classList.add('dragging');
+    e.dataTransfer.setData('text/plain', JSON.stringify({id:ev.id, from:fromKey}));
+  });
+  div.addEventListener('dragend', ()=>div.classList.remove('dragging'));
+  enableTouchDrag(div, ev, fromKey);
+  return div;
+}
+function setupDrop(el,key){
+  el.dataset.key=key;
+  el.addEventListener('click', ()=>{ state.selectedDay=key; save(); render(); });
+  el.addEventListener('dragover', e=>e.preventDefault());
+  el.addEventListener('dragenter', ()=>el.classList.add('drop-target'));
+  el.addEventListener('dragleave', ()=>el.classList.remove('drop-target'));
+  el.addEventListener('drop', e=>{
+    e.preventDefault();
+    el.classList.remove('drop-target');
+    const data=e.dataTransfer.getData('text/plain');
+    if(data){ const p=JSON.parse(data); moveEvent(p.id,p.from,key); }
+  });
+}
+function renderMonth(){
+  $('weekdays').innerHTML = wd.map(x=>`<div>${x}</div>`).join('');
+  $('monthGrid').innerHTML='';
+  const start=monday(monthFirst(state.current)), end=weekEnd(monthLast(state.current)), month=state.current.getMonth();
+  const q=$('search').value.trim().toLowerCase();
+  const d=new Date(start);
+  while(d<=end){
+    const key=keyOf(d), box=document.createElement('div');
+    box.className='day';
+    if(d.getMonth()!==month) box.classList.add('other');
+    if(isToday(d)) box.classList.add('today');
+    if(state.selectedDay===key) box.classList.add('selected-day');
+    setupDrop(box,key);
+    const head=document.createElement('div');
+    head.className='day-head';
+    head.innerHTML=`<div class="day-num">${d.getDate()}</div><small>${fullWd[(d.getDay()+6)%7]}</small>`;
+    const events=document.createElement('div'); events.className='events';
+    let arr=getEvents(key);
+    if(q) arr=arr.filter(x=>(x.text+' '+(x.note||'')).toLowerCase().includes(q));
+    if(arr.length) arr.forEach(ev=>events.appendChild(createEventNode(ev,key)));
+    else events.innerHTML='<div class="empty">Vide</div>';
+    box.append(head,events);
+    $('monthGrid').appendChild(box);
+    d.setDate(d.getDate()+1);
+  }
+}
+function renderWeek(){
+  $('weekCols').innerHTML='';
+  const start=monday(state.current), q=$('search').value.trim().toLowerCase();
+  for(let i=0;i<7;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i); const key=keyOf(d);
+    const col=document.createElement('div');
+    col.className='week-col';
+    if(isToday(d)) col.classList.add('today');
+    if(state.selectedDay===key) col.classList.add('selected-day');
+    setupDrop(col,key);
+    const head=document.createElement('div');
+    head.className='week-col-head';
+    head.innerHTML=`<div><strong>${fullWd[i]}</strong><div style="color:var(--muted);font-size:12px">${d.getDate()} ${monthNames[d.getMonth()]}</div></div><button class="small">+</button>`;
+    head.querySelector('button').onclick=(e)=>{ e.stopPropagation(); state.selectedDay=key; save(); $('subjectText').focus(); render(); };
+    const evs=document.createElement('div'); evs.className='week-events';
+    let arr=getEvents(key);
+    if(q) arr=arr.filter(x=>(x.text+' '+(x.note||'')).toLowerCase().includes(q));
+    if(arr.length) arr.forEach(ev=>evs.appendChild(createEventNode(ev,key)));
+    else evs.innerHTML='<div class="empty">Glisse ici une matière</div>';
+    col.append(head,evs);
+    $('weekCols').appendChild(col);
+  }
+}
+function render(){
+  renderHeader();
+  renderStats();
+  renderLegend();
+  renderMonth();
+  renderWeek();
+}
+function addItem(dayKey){
+  const text=$('subjectText').value.trim();
+  if(!text) return toast('Écris une matière');
+  const note=$('subjectNote').value.trim(), color=$('subjectColor').value || state.selectedColor;
+  const arr=getEvents(dayKey).slice();
+  arr.push({id:uid(), text, note, color});
+  setEvents(dayKey,arr);
+  state.selectedDay=dayKey;
+  $('subjectText').value=''; $('subjectNote').value='';
+  render();
+}
+function moveEvent(id, from, to){
+  if(from===to) return;
+  const src=getEvents(from).slice(), idx=src.findIndex(x=>x.id===id);
+  if(idx<0) return;
+  const ev=src.splice(idx,1)[0];
+  const dst=getEvents(to).slice();
+  dst.push(ev);
+  setEvents(from,src); setEvents(to,dst);
+  state.selectedDay=to;
+  render();
+}
+function findSelected(){
+  for(const k in state.events){
+    const arr=state.events[k], i=arr.findIndex(x=>x.id===state.selectedEvent);
+    if(i>=0) return {k,arr,i,ev:arr[i]};
+  }
+  return null;
+}
+function applyColorSelected(){
+  const f=findSelected();
+  if(!f) return toast('Sélectionne une matière');
+  const next=f.arr.slice();
+  next[f.i]={...next[f.i], color:state.selectedColor};
+  setEvents(f.k,next);
+  render(); toast('Couleur appliquée');
+}
+function removeSelected(){
+  const f=findSelected();
+  if(!f) return toast('Sélectionne une matière');
+  const next=f.arr.slice();
+  next.splice(f.i,1);
+  setEvents(f.k,next);
+  state.selectedEvent='';
+  render(); toast('Supprimé');
+}
+function duplicateSelected(){
+  const f=findSelected();
+  if(!f) return toast('Sélectionne une matière');
+  const next=f.arr.slice();
+  next.splice(f.i+1,0,{...f.ev,id:uid(),text:f.ev.text+' (copie)'});
+  setEvents(f.k,next);
+  render(); toast('Dupliqué');
+}
+function spreadWeek(){
+  const start=monday(state.current), keys=[];
+  for(let i=0;i<7;i++){ const d=new Date(start); d.setDate(start.getDate()+i); keys.push(keyOf(d)); }
+  const pool=[];
+  keys.forEach(k=>{ getEvents(k).forEach(ev=>pool.push(ev)); setEvents(k,[]); });
+  pool.forEach((ev,i)=>{ const k=keys[i%7]; const arr=getEvents(k).slice(); arr.push(ev); setEvents(k,arr); });
+  render(); toast('Semaine rééquilibrée');
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify({events:state.events, wallpaper:state.wallpaper, view:state.view}, null, 2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='planning-studio-export.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function nav(delta){
+  if(state.view==='month') state.current = new Date(state.current.getFullYear(), state.current.getMonth()+delta, 1);
+  else state.current.setDate(state.current.getDate()+delta*7);
+  render();
+}
+function setCalendarFull(v){ state.calendarFull=v; save(); updateFullButtons(); }
+function enableTouchDrag(node, ev, fromKey){
+  let ghost=null, active=false, moved=false, ox=0, oy=0;
+  node.addEventListener('pointerdown', e=>{
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    active=true; moved=false;
+    const rect=node.getBoundingClientRect();
+    ox=e.clientX-rect.left; oy=e.clientY-rect.top;
+    ghost=node.cloneNode(true);
+    ghost.classList.add('drag-ghost');
+    ghost.classList.remove('selected');
+    ghost.style.background=ev.color;
+    ghost.style.width=rect.width+'px';
+    const zones=[...document.querySelectorAll('.day,.week-col')];
+    const moveGhost=(x,y)=>{ ghost.style.left=(x-ox+rect.width/2)+'px'; ghost.style.top=(y-oy+rect.height/2)+'px'; };
+    const cleanup=()=>{
+      active=false;
+      zones.forEach(z=>z.classList.remove('drop-target'));
+      node.classList.remove('dragging');
+      if(ghost && ghost.parentNode) ghost.remove();
+      ghost=null;
+      window.removeEventListener('pointermove', onMove, {passive:false});
+      window.removeEventListener('pointerup', onUp, {passive:false});
+      window.removeEventListener('pointercancel', cleanup, {passive:false});
+    };
+    const onMove=mv=>{
+      if(!active) return;
+      const dx=Math.abs(mv.clientX-e.clientX), dy=Math.abs(mv.clientY-e.clientY);
+      if(!moved && (dx>8 || dy>8)){ moved=true; document.body.appendChild(ghost); node.classList.add('dragging'); }
+      if(!moved) return;
+      mv.preventDefault();
+      moveGhost(mv.clientX,mv.clientY);
+      zones.forEach(z=>z.classList.remove('drop-target'));
+      const hit=document.elementFromPoint(mv.clientX,mv.clientY), zone=hit && hit.closest('.day,.week-col');
+      if(zone) zone.classList.add('drop-target');
+    };
+    const onUp=up=>{
+      if(!active) return;
+      if(moved){
+        const hit=document.elementFromPoint(up.clientX,up.clientY), zone=hit && hit.closest('.day,.week-col');
+        if(zone && zone.dataset.key) moveEvent(ev.id, fromKey, zone.dataset.key);
+      }
+      cleanup();
+    };
+    window.addEventListener('pointermove', onMove, {passive:false});
+    window.addEventListener('pointerup', onUp, {passive:false});
+    window.addEventListener('pointercancel', cleanup, {passive:false});
+  });
+}
+
+$('subjectColor').value=state.selectedColor;
+$('addSelected').onclick=()=>addItem(state.selectedDay || keyOf(new Date()));
+$('addToday').onclick=()=>addItem(keyOf(new Date()));
+$('quickAdd').onclick=()=>{
+  const text=prompt('Nom de la matière ?');
+  if(!text) return;
+  const key=state.selectedDay || keyOf(new Date());
+  const arr=getEvents(key).slice();
+  arr.push({id:uid(), text:text.trim(), note:'', color:$('subjectColor').value || state.selectedColor});
+  setEvents(key,arr); render();
+};
+$('applyWeekBtn').onclick=()=>{
+  if(!$('weekStartInput').value) return;
+  state.current = monday(new Date($('weekStartInput').value));
+  state.view = 'week';
+  save();
+  render();
+  toast('Semaine définie');
+};
+$('thisWeekBtn').onclick=()=>{
+  state.current = new Date();
+  state.view = 'week';
+  save();
+  render();
+};
+$('applyColor').onclick=applyColorSelected;
+$('removeSelected').onclick=removeSelected;
+$('duplicateBtn').onclick=duplicateSelected;
+$('spreadBtn').onclick=spreadWeek;
+$('todayBtn').onclick=()=>{ state.current=new Date(); state.selectedDay=keyOf(new Date()); render(); };
+$('exportBtn').onclick=exportData;
+$('calendarFullBtn').onclick=()=>setCalendarFull(true);
+$('exitCalendarFullBtn').onclick=()=>setCalendarFull(false);
+$('exitCalendarFullTopBtn').onclick=()=>setCalendarFull(false);
+$('monthBtn').onclick=()=>{ state.view='month'; save(); render(); };
+$('weekBtn').onclick=()=>{ state.view='week'; save(); render(); };
+$('prevBtn').onclick=()=>nav(-1);
+$('nextBtn').onclick=()=>nav(1);
+$('monthPicker').onchange=()=>{
+  if(!$('monthPicker').value) return;
+  const parts=$('monthPicker').value.split('-').map(Number);
+  state.current=new Date(parts[0],parts[1]-1,1);
+  render();
+};
+$('search').oninput=render;
+$('wallUpload').onchange=e=>{
+  const f=e.target.files && e.target.files[0];
+  if(!f) return;
+  const reader=new FileReader();
+  reader.onload=()=>{ applyWallpaper('url(\"'+reader.result+'\")'); toast('Image appliquée au site'); };
+  reader.readAsDataURL(f);
+};
+$('clearWall').onclick=()=>{ applyWallpaper(walls[0][0]); toast('Fond retiré'); };
+
+if(!state.wallpaper) state.wallpaper=walls[0][0];
+applyWallpaper(state.wallpaper);
+renderPalette();
+if(!state.selectedDay) state.selectedDay=keyOf(new Date());
+updateFullButtons();
+render();
+</script>
+</body>
+</html>
